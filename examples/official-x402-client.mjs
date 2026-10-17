@@ -7,7 +7,7 @@
 // Reference snippet — assumes you've built `x402Client` and have a paid fetch.
 import { screenAllows } from "anchor-x402-safe-pay";
 
-// `paidFetch` is your x402-capable fetch used ONLY to settle the $0.02 screen
+// `paidFetch` is your x402-capable fetch used ONLY to settle the $0.005 screen
 // call — keep it separate from the client being guarded so screening a payment
 // never recurses into itself.
 x402Client.onBeforePaymentCreation(async (req) => {

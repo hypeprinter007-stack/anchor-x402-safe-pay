@@ -25,7 +25,7 @@ export class ScreenBlockedError extends Error {
 /**
  * Fetch the anchor-x402 risk verdict for an address.
  *
- * `/v1/screen` is a paid x402 route ($0.02), so pass your x402-capable fetch
+ * `/v1/screen` is a paid x402 route ($0.005), so pass your x402-capable fetch
  * as `fetchImpl` (e.g. the fetch from @x402/fetch's wrapFetchWithPayment) —
  * it settles the call transparently. Plain fetch will get a 402 and throw.
  *

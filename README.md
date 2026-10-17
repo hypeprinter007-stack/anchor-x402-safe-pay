@@ -28,7 +28,7 @@ npx skills add hypeprinter007-stack/anchor-x402-safe-pay
 import { guardedSend } from "anchor-x402-safe-pay";
 
 // `paidFetch` is your x402-capable fetch (e.g. from @x402/fetch's
-// wrapFetchWithPayment) — it settles the $0.02 screen call for you.
+// wrapFetchWithPayment) — it settles the $0.005 screen call for you.
 await guardedSend(
   recipient,
   () => wallet.sendUsdc(recipient, amount),   // your real send, runs only if allowed
@@ -38,7 +38,7 @@ await guardedSend(
 
 If the recipient is flagged, `guardedSend` throws `ScreenBlockedError` (carrying the full verdict) and your send never runs.
 
-**See it fail closed** — a real `$0.02` screen refusing an address on Treasury's SDN list (Lazarus Group):
+**See it fail closed** — a real `$0.005` screen refusing an address on Treasury's SDN list (Lazarus Group):
 
 ![safe-pay refusing to pay a sanctioned recipient](./examples/block-sanctioned.gif)
 
@@ -49,7 +49,7 @@ Run it yourself: [`examples/block-sanctioned.mjs`](./examples/block-sanctioned.m
 ```python
 from anchor_safe_pay import guarded_send
 
-# `paid_post(url, json_body) -> dict` is your x402-capable POST (pays the $0.02).
+# `paid_post(url, json_body) -> dict` is your x402-capable POST (pays the $0.005).
 guarded_send(
     recipient,
     lambda: wallet.send_usdc(recipient, amount),   # runs only if allowed
@@ -114,7 +114,7 @@ try {
 
 ## Options
 
-- `fetchImpl` (JS) / `fetch` (Py) — **required for real use**: your x402-capable fetch/POST, so the `$0.02` screen call settles. Without it you'll get a 402.
+- `fetchImpl` (JS) / `fetch` (Py) — **required for real use**: your x402-capable fetch/POST, so the `$0.005` screen call settles. Without it you'll get a 402.
 - `blockOn` — recommendations that refuse the send. Default `["block", "review"]`.
 - `onError` — what to do if the screen call itself fails (network / 402 / anchor down): `"block"` (default — a safety guard fails safe) or `"allow"` (anchor downtime never blocks your payments). Choose deliberately.
 - `timeoutMs` / `timeout`, `endpoint` — overridable.
@@ -123,6 +123,6 @@ Need the raw verdict without the send? Call `screen(address, { fetchImpl })` dir
 
 ## Cost
 
-Each guarded send makes one `$0.02` USDC `/v1/screen` call on Base — cheap insurance against a drained payment. The screen degrades to a `partial` verdict rather than erroring if the reputation layer is briefly unavailable.
+Each guarded send makes one `$0.005` USDC `/v1/screen` call on Base — cheap insurance against a drained payment. The screen degrades to a `partial` verdict rather than erroring if the reputation layer is briefly unavailable.
 
 MIT.

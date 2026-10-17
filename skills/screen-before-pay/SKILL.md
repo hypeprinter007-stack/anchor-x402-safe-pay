@@ -13,12 +13,12 @@ Before any payment to an address, ask anchor-x402 whether that address is safe t
 GET https://api.anchor-x402.com/v1/screen?wallet=<address>
 ```
 
-It costs $0.02 USDC, paid over x402 on Base, Solana or Arc. The first request returns `402 Payment Required` with the price; any x402 client pays it and retries. No account, no API key. EVM (`0x` + 40 hex) and Solana (base58) addresses are both accepted.
+It costs $0.005 USDC, paid over x402 on Base, Solana or Arc. The first request returns `402 Payment Required` with the price; any x402 client pays it and retries. No account, no API key. EVM (`0x` + 40 hex) and Solana (base58) addresses are both accepted.
 
 With the Coinbase agentic wallet, for example:
 
 ```bash
-npx awal x402 pay 'https://api.anchor-x402.com/v1/screen?wallet=0x098B716B8Aaf21512996dC57EB0615e2383E2f96' --max-amount 20000 --json
+npx awal x402 pay 'https://api.anchor-x402.com/v1/screen?wallet=0x098B716B8Aaf21512996dC57EB0615e2383E2f96' --max-amount 5000 --json
 ```
 
 Validate the address before putting it in a command: `0x` followed by 40 hex characters, or 32–44 base58 characters, nothing else.

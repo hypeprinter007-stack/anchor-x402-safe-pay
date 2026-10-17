@@ -1,6 +1,6 @@
 # anchor-x402-safe-pay
 
-> Screen a payment recipient before an AI agent sends funds. A tiny, wallet-agnostic guard that runs an [anchor-x402](https://anchor-x402.com) risk pre-flight (`allow` / `review` / `block`) on the counterparty at the pre-payment chokepoint and **fails closed**. npm + PyPI, MIT. It wraps the send your agent already makes — no new service to call, no account, no API key. One screen call is `$0.02` USDC on Base, settled via x402 by your own paid-fetch.
+> Screen a payment recipient before an AI agent sends funds. A tiny, wallet-agnostic guard that runs an [anchor-x402](https://anchor-x402.com) risk pre-flight (`allow` / `review` / `block`) on the counterparty at the pre-payment chokepoint and **fails closed**. npm + PyPI, MIT. It wraps the send your agent already makes — no new service to call, no account, no API key. One screen call is `$0.005` USDC on Base, settled via x402 by your own paid-fetch.
 
 Use this when an autonomous agent sends USDC/x402 payments and you want a sanctions + address-reputation check (drainer / phishing / mixer) in the send path, so a payment to a flagged address fails closed instead of draining the wallet.
 
@@ -63,7 +63,7 @@ Most x402 clients already fire a hook with the recipient (`payTo`) before signin
 
 ## Notes for integrators
 
-- `fetchImpl` (JS) / `fetch` (Py) is required for real use — it settles the `$0.02` screen. Without it you get a 402.
+- `fetchImpl` (JS) / `fetch` (Py) is required for real use — it settles the `$0.005` screen. Without it you get a 402.
 - Screening degrades to a `partial` verdict rather than erroring if the reputation layer is briefly unavailable; `onError` governs total failures.
 - Solana recipients: the sanctions floor applies; address-reputation is EVM-oriented, so a Solana verdict may be `partial`.
 

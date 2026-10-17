@@ -5,14 +5,14 @@
 // never runs, the funds stay put.
 //
 //   node examples/block-sanctioned.mjs                 # free, simulated verdict
-//   PRIVATE_KEY=0x... node examples/block-sanctioned.mjs   # live $0.02 real screen
+//   PRIVATE_KEY=0x... node examples/block-sanctioned.mjs   # live $0.005 real screen
 //
 // The address below is on Treasury's SDN list as LAZARUS GROUP (program DPRK3).
 import { guardedSend, ScreenBlockedError } from "anchor-x402-safe-pay";
 
 const SANCTIONED = "0x098B716B8Aaf21512996dC57EB0615e2383E2f96";
 
-// Your x402-capable fetch. With a funded Base key this hits the live $0.02
+// Your x402-capable fetch. With a funded Base key this hits the live $0.005
 // /v1/screen; without one, we return the *documented* block verdict for this
 // address so the demo runs free and still shows the exact fail-closed path.
 let paidFetch;
@@ -31,7 +31,7 @@ if (process.env.PRIVATE_KEY) {
   paidFetch = wrapFetchWithPaymentFromConfig(fetch, {
     schemes: [{ network: "eip155:8453", client: new ExactEvmScheme(signer) }],
   });
-  console.log("mode: LIVE — paying $0.02 for a real anchor-x402 screen\n");
+  console.log("mode: LIVE — paying $0.005 for a real anchor-x402 screen\n");
 } else {
   paidFetch = async () =>
     new Response(
@@ -45,7 +45,7 @@ if (process.env.PRIVATE_KEY) {
       }),
       { status: 200, headers: { "content-type": "application/json" } },
     );
-  console.log("mode: SIMULATED (set PRIVATE_KEY for a live $0.02 check)\n");
+  console.log("mode: SIMULATED (set PRIVATE_KEY for a live $0.005 check)\n");
 }
 
 let sent = false;

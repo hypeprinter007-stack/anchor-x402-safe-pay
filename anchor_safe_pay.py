@@ -39,7 +39,7 @@ def screen(
 ) -> dict:
     """Return the anchor-x402 risk verdict for `address`.
 
-    `/v1/screen` is a paid x402 route ($0.02). Pass `fetch(url, json_body) -> dict`,
+    `/v1/screen` is a paid x402 route ($0.005). Pass `fetch(url, json_body) -> dict`,
     an x402-capable POST that settles the call. Without it, this does a plain
     urllib POST that will get a 402 and raise.
     """
