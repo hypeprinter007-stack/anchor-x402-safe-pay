@@ -57,6 +57,30 @@ guarded_send(
 )
 ```
 
+## Payment guard (fail-closed policy)
+
+`anchor_policy.py` (Python) and `guard.js` (JavaScript) add the layer safe-pay
+does not own: a per-send cap, an optional recipient allowlist, and a cumulative
+budget, applied after the recipient verdict and before a signature is created.
+
+Python:
+
+    from anchor_policy import PaymentGuard, PaymentPolicy, install_guard, make_anchor_screen
+    guard = PaymentGuard(make_anchor_screen(paid_fetch), PaymentPolicy(max_amount_atomic=5_000_000))
+    install_guard(x402_client, guard)
+
+JavaScript:
+
+    import { createPaymentGuard } from "anchor-x402-safe-pay";
+    const hook = createPaymentGuard(screen, { maxAmount: "5000000" });
+    x402Client.onBeforePaymentCreation(hook);
+
+Fail closed: screen errors, missing fields, unrecognised verdicts and partial
+coverage block unless `onError: "allow"` / `on_error="allow"` is set explicitly.
+The budget is in-memory per process; serverless needs a shared store.
+
+Tests: `node index.test.mjs` and `python test_anchor_policy.py`.
+
 ## Register on your client's existing pre-pay hook
 
 Most x402 clients already expose a hook that fires with the recipient (`payTo`) **before** signing — you don't need the wrapper, just a decision. `screenAllows()` is that decision (never throws; folds `blockOn`/`onError` so the hook stays a one-liner). Full snippets in [`examples/`](./examples):

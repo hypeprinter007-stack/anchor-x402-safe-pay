@@ -21,4 +21,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Python tests
-        run: python test_anchor_safe_pay.py
+        run: |
+          python test_anchor_safe_pay.py
+          python test_anchor_policy.py

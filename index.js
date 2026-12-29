@@ -129,6 +129,8 @@ export async function guardedSend(recipient, send, opts = {}) {
  * @returns {(ctx: {payTo: string, amount: string|bigint|number}) => Promise<{abort: boolean, reason?: "flagged_recipient"|"exceeds_cap", verdict: object, amount?: string, cap?: string}>}
  *   A hook callback: `{abort:false}` ⇒ pay; `{abort:true, reason}` ⇒ refuse.
  */
+export { PaymentGuard, createPaymentGuard } from "./guard.js";
+
 export function composeCapWithScreen(opts = {}) {
   const { maxAmount, ...screenOpts } = opts;
   if (maxAmount === undefined || maxAmount === null) {

@@ -1,6 +1,7 @@
 // Offline tests: node index.test.mjs
 import assert from "node:assert";
 import { guardedSend, screen, screenAllows, ScreenBlockedError, composeCapWithScreen } from "./index.js";
+import { createPaymentGuard } from "./guard.js";
 
 let fails = 0;
 const ok = (name, fn) =>
@@ -199,6 +200,100 @@ const run = async () => {
 
   await ok("cap: missing maxAmount → throws (misconfig, not a silent no-cap)", async () => {
     assert.throws(() => composeCapWithScreen({ fetchImpl: clean }), /requires opts\.maxAmount/);
+  });
+
+  // --- payment guard (pre-payment policy) ---
+  const guardCtx = (payTo, amount) => ({
+    selectedRequirements: { payTo, amount, network: "eip155:8453", asset: "usdc", scheme: "exact" },
+    paymentRequired: { accepts: [] },
+  });
+
+  await ok("guard: allow -> hook returns undefined", async () => {
+    const calls = [];
+    const hook = createPaymentGuard(async (payTo) => { calls.push(payTo); return { recommendation: "allow" }; });
+    const r = await hook(guardCtx(RECIPIENT, "1000"));
+    assert.equal(r, undefined);
+    assert.deepEqual(calls, [RECIPIENT]);
+  });
+
+  await ok("guard: block -> abort flagged_recipient", async () => {
+    const hook = createPaymentGuard(async () => ({ recommendation: "block", risk_score: 100 }));
+    const r = await hook(guardCtx(RECIPIENT, "1000"));
+    assert.equal(r.abort, true);
+    assert.equal(r.reason, "flagged_recipient");
+  });
+
+  await ok("guard: review held by default", async () => {
+    const hook = createPaymentGuard(async () => ({ recommendation: "review", risk_score: 40 }));
+    assert.equal((await hook(guardCtx(RECIPIENT, "1"))).reason, "flagged_recipient");
+  });
+
+  await ok("guard: partial allow held", async () => {
+    const hook = createPaymentGuard(async () => ({ recommendation: "allow", partial: true }));
+    assert.equal((await hook(guardCtx(RECIPIENT, "1"))).reason, "flagged_recipient");
+  });
+
+  await ok("guard: cap runs before the screen", async () => {
+    let calls = 0;
+    const hook = createPaymentGuard(async () => { calls++; return { recommendation: "allow" }; },
+      { maxAmount: "1000" });
+    const r = await hook(guardCtx(RECIPIENT, "1001"));
+    assert.equal(r.reason, "exceeds_cap");
+    assert.equal(calls, 0);
+  });
+
+  await ok("guard: allowlist miss -> recipient_not_allowed", async () => {
+    const hook = createPaymentGuard(async () => ({ recommendation: "allow" }),
+      { allowedRecipients: ["0xOther"] });
+    assert.equal((await hook(guardCtx(RECIPIENT, "1"))).reason, "recipient_not_allowed");
+  });
+
+  await ok("guard: screen failure -> screen_unavailable", async () => {
+    const hook = createPaymentGuard(async () => { throw new Error("anchor down"); });
+    assert.equal((await hook(guardCtx(RECIPIENT, "1"))).reason, "screen_unavailable");
+  });
+
+  await ok("guard: onError allow -> proceeds", async () => {
+    const hook = createPaymentGuard(async () => { throw new Error("anchor down"); },
+      { onError: "allow" });
+    assert.equal(await hook(guardCtx(RECIPIENT, "1")), undefined);
+  });
+
+  await ok("guard: budget allows then denies; blocked does not consume", async () => {
+    const entries = new Map();
+    const budget = { async consume(key, amount) {
+      const used = entries.get(key) ?? 0n;
+      if (used + amount > 1000n) return false;
+      entries.set(key, used + amount);
+      return true;
+    } };
+    const hook = createPaymentGuard(async () => ({ recommendation: "allow" }),
+      { budget, budgetKey: "k" });
+    assert.equal(await hook(guardCtx(RECIPIENT, "600")), undefined);
+    assert.equal((await hook(guardCtx(RECIPIENT, "600"))).reason, "budget_exceeded");
+
+    const blocked = createPaymentGuard(async () => ({ recommendation: "block" }),
+      { budget, budgetKey: "empty" });
+    assert.equal((await blocked(guardCtx(RECIPIENT, "600"))).reason, "flagged_recipient");
+    assert.equal(await hook(guardCtx(RECIPIENT, "400")), undefined); // budget still has room
+  });
+
+  await ok("guard: missing amount -> invalid_request", async () => {
+    const hook = createPaymentGuard(async () => ({ recommendation: "allow" }));
+    const r = await hook({ selectedRequirements: { payTo: RECIPIENT, amount: null } });
+    assert.equal(r.reason, "invalid_request");
+  });
+
+  await ok("guard: decimal amount -> invalid_request (no guessed decimals)", async () => {
+    const hook = createPaymentGuard(async () => ({ recommendation: "allow" }));
+    const r = await hook(guardCtx(RECIPIENT, "1.5"));
+    assert.equal(r.reason, "invalid_request");
+  });
+
+  await ok("guard: V1 maxAmountRequired supported", async () => {
+    const hook = createPaymentGuard(async () => ({ recommendation: "allow" }));
+    const r = await hook({ selectedRequirements: { payTo: RECIPIENT, maxAmountRequired: "250" } });
+    assert.equal(r, undefined);
   });
 
   console.log(fails ? `\n${fails} FAILED` : "\nall safe-pay (js) checks OK");
