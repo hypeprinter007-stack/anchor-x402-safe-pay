@@ -1,6 +1,6 @@
 [project]
 name = "anchor-x402-safe-pay"
-version = "0.3.1"
+version = "0.4.0"
 description = "Screen a recipient before an agent sends funds — anchor-x402 risk pre-flight (allow/review/block) as a one-line, wallet-agnostic wrapper around any send."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -16,8 +16,13 @@ Repository = "https://github.com/hypeprinter007-stack/anchor-x402-safe-pay"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[project.optional-dependencies]
+# Needed only by install_guard()/guard_hook(), which return x402 AbortResult.
+guard = ["x402>=2.9,<3"]
+
 [tool.hatch.build.targets.wheel]
-only-include = ["anchor_safe_pay.py"]
+only-include = ["anchor_safe_pay.py", "anchor_policy.py"]
 
 [tool.hatch.build.targets.wheel.sources]
 "anchor_safe_pay.py" = "anchor_safe_pay.py"
+"anchor_policy.py" = "anchor_policy.py"
